@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水果消消乐 - 道具赛模式</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .game-title {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff9a00, #ff5500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .game-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .game-board-container {
+            flex: 2;
+            min-width: 500px;
+        }
+        
+        .game-info-panel {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .mode-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        .mode-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .mode-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: #ff9a00;
+            box-shadow: 0 5px 15px rgba(255, 154, 0, 0.3);
+        }
+        
+        .level-info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .level-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #ff9a00;
+        }
+        
+        .level-description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+        
+        .game-board {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 5px;
+            margin-bottom: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .fruit-cell {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .fruit-cell.selected {
+            transform: scale(0.9);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+        
+        .fruit-cell.matched {
+            animation: matchAnimation 0.5s ease;
+        }
+        
+        .fruit-cell.special {
+            animation: glow 2s infinite alternate;
+        }
+        
+        .fruit-cell.bomb {
+            background: linear-gradient(135deg, #ff6b6b, #c44569);
+        }
+        
+        .fruit-cell.hybrid {
+            background: linear-gradient(135deg, #a8e6cf, #6aecd2);
+            color: #333;
+        }
+        
+        @keyframes matchAnimation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(255, 255, 255, 0.5); }
+            to { box-shadow: 0 0 20px rgba(255, 255, 255, 0.9); }
+        }
+        
+        .stats-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff9a00;
+        }
+        
+        .special-items {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .special-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .special-item:hover:not(.disabled) {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .special-item.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .game-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            flex: 1;
+            min-width: 120px;
+            background: linear-gradient(45deg, #ff9a00, #ff5500);
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 154, 0, 0.4);
+        }
+        
+        .control-btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+        
+        .level-progress {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00ccff);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .daily-checkin {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .checkin-btn {
+            background: linear-gradient(45deg, #ff9a00, #ff5500);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        .checkin-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #ff9a00;
+        }
+        
+        .shop-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .code-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .code-input:focus {
+            outline: none;
+            border-color: #ff9a00;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .game-board-container, .game-info-panel {
+                min-width: 100%;
+            }
+            
+            .game-board {
+                grid-template-columns: repeat(8, 1fr);
+            }
+            
+            .fruit-cell {
+                width: 40px;
+                height: 40px;
+                font-size: 1.5rem;
+            }
+            
+            .game-controls {
+                flex-direction: column;
+            }
+            
+            .mode-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        /* 水果颜色样式 */
+        .fruit-1 { background: linear-gradient(135deg, #ff6b6b, #ff8e8e); } /* 草莓 */
+        .fruit-2 { background: linear-gradient(135deg, #4ecdc4, #88d3ce); } /* 西瓜 */
+        .fruit-3 { background: linear-gradient(135deg, #ffe66d, #fff6b6); color: #333; } /* 柠檬 */
+        .fruit-4 { background: linear-gradient(135deg, #1a936f, #4bb39a); } /* 猕猴桃 */
+        .fruit-5 { background: linear-gradient(135deg, #c44569, #d87093); } /* 葡萄 */
+        .fruit-6 { background: linear-gradient(135deg, #e67e22, #f39c12); } /* 橙子 */
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">水果消消乐</h1>
+            <p class="game-subtitle">道具赛模式 - 合成特殊水果，获得强力道具！</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="game-board-container">
+                <div class="mode-selector">
+                    <div class="mode-btn active" data-mode="classic">经典模式</div>
+                    <div class="mode-btn" data-mode="time">限时模式</div>
+                    <div class="mode-btn" data-mode="challenge">挑战模式</div>
+                    <div class="mode-btn" data-mode="endless">无尽模式</div>
+                    <div class="mode-btn" data-mode="item">道具赛模式</div>
+                    <div class="mode-btn" data-mode="special">特殊合成</div>
+                </div>
+                
+                <div class="level-info">
+                    <div class="level-title">第 <span id="currentLevel">1</span> 关</div>
+                    <div class="level-description" id="levelDescription">经典模式：匹配3个以上相同水果</div>
+                </div>
+                
+                <div class="game-board" id="gameBoard">
+                    <!-- 游戏棋盘将通过JavaScript生成 -->
+                </div>
+                
+                <div class="game-controls">
+                    <button class="control-btn" id="startBtn">开始游戏</button>
+                    <button class="control-btn" id="pauseBtn">暂停</button>
+                    <button class="control-btn" id="hintBtn">提示</button>
+                    <button class="control-btn btn-secondary" id="shopBtn">商店</button>
+                    <button class="control-btn btn-secondary" id="codeBtn">兑换码</button>
+                </div>
+            </div>
+            
+            <div class="game-info-panel">
+                <div class="stats-panel">
+                    <div class="stat-item">
+                        <span>分数</span>
+                        <span class="stat-value" id="scoreValue">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>目标分数</span>
+                        <span class="stat-value" id="targetScoreValue">1000</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>剩余步数</span>
+                        <span class="stat-value" id="movesValue">25</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>金币</span>
+                        <span class="stat-value" id="coinsValue">100</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>连击</span>
+                        <span class="stat-value" id="comboValue">0</span>
+                    </div>
+                </div>
+                
+                <div class="level-progress">
+                    <div>关卡进度</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="daily-checkin">
+                    <h3>每日签到</h3>
+                    <p id="checkinStatus">今天尚未签到</p>
+                    <button class="checkin-btn" id="checkinBtn">签到领奖</button>
+                    <div id="checkinReward" style="margin-top: 10px;"></div>
+                </div>
+                
+                <div class="special-items">
+                    <div class="special-item" id="shuffleBtn">
+                        <div>🔀</div>
+                        <div>洗牌</div>
+                        <div>剩余: <span id="shuffleCount">3</span></div>
+                    </div>
+                    <div class="special-item" id="bombBtn">
+                        <div>💣</div>
+                        <div>炸弹</div>
+                        <div>剩余: <span id="bombCount">2</span></div>
+                    </div>
+                    <div class="special-item" id="rainbowBtn">
+                        <div>🌈</div>
+                        <div>彩虹</div>
+                        <div>剩余: <span id="rainbowCount">1</span></div>
+                    </div>
+                    <div class="special-item" id="extraMovesBtn">
+                        <div>⏱️</div>
+                        <div>加步数</div>
+                        <div>剩余: <span id="extraMovesCount">2</span></div>
+                    </div>
+                    <div class="special-item" id="timeFreezeBtn">
+                        <div>⏸️</div>
+                        <div>时间冻结</div>
+                        <div>剩余: <span id="timeFreezeCount">1</span></div>
+                    </div>
+                    <div class="special-item" id="doubleScoreBtn">
+                        <div>2X</div>
+                        <div>双倍分数</div>
+                        <div>剩余: <span id="doubleScoreCount">1</span></div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="control-btn" id="nextLevelBtn" style="display: none;">进入下一关</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 商店模态框 -->
+    <div class="modal hidden" id="shopModal">
+        <div class="modal-content">
+            <h2>道具商店</h2>
+            <div class="shop-item">
+                <div>
+                    <div>🔀 洗牌道具</div>
+                    <div>重新排列所有水果</div>
+                </div>
+                <button class="control-btn" onclick="buyItem('shuffle')">50金币</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <div>💣 炸弹道具</div>
+                    <div>消除3x3区域</div>
+                </div>
+                <button class="control-btn" onclick="buyItem('bomb')">80金币</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <div>🌈 彩虹道具</div>
+                    <div>消除同种水果</div>
+                </div>
+                <button class="control-btn" onclick="buyItem('rainbow')">100金币</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <div>⏱️ 额外步数</div>
+                    <div>+5步</div>
+                </div>
+                <button class="control-btn" onclick="buyItem('extraMoves')">60金币</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <div>⏸️ 时间冻结</div>
+                    <div>暂停时间10秒</div>
+                </div>
+                <button class="control-btn" onclick="buyItem('timeFreeze')">120金币</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <div>2X 双倍分数</div>
+                    <div>下一局双倍得分</div>
+                </div>
+                <button class="control-btn" onclick="buyItem('doubleScore')">150金币</button>
+            </div>
+            <button class="control-btn btn-secondary" onclick="closeModal('shopModal')" style="margin-top: 20px;">关闭商店</button>
+        </div>
+    </div>
+    
+    <!-- 兑换码模态框 -->
+    <div class="modal hidden" id="codeModal">
+        <div class="modal-content">
+            <h2>兑换码输入</h2>
+            <input type="text" class="code-input" id="codeInput" placeholder="输入兑换码" maxlength="10">
+            <div id="codeMessage" style="margin: 10px 0; min-height: 30px;"></div>
+            <button class="control-btn" onclick="redeemCode()">兑换</button>
+            <button class="control-btn btn-secondary" onclick="closeModal('codeModal')" style="margin-top: 10px;">关闭</button>
+            
+            <div style="margin-top: 20px; text-align: left;">
+                <h3>可用兑换码：</h3>
+                <div>888 - 获得888金币</div>
+                <div>999 - 获得999金币</div>
+                <div>666 - 获得666金币</div>
+                <div>1314 - 获得1314金币</div>
+                <div>520 - 获得520金币</div>
+                <div>1000 - 获得1000金币</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 通关提示模态框 -->
+    <div class="modal hidden" id="levelCompleteModal">
+        <div class="modal-content">
+            <h2>🎉 关卡完成！</h2>
+            <p>恭喜你通过第 <span id="completeLevel">1</span> 关！</p>
+            <p>获得奖励: <span id="levelReward">100</span> 金币</p>
+            <p>最终得分: <span id="completeScore">0</span></p>
+            <button class="control-btn" onclick="nextLevel()">进入下一关</button>
+        </div>
+    </div>
+    
+    <!-- 游戏结束模态框 -->
+    <div class="modal hidden" id="gameOverModal">
+        <div class="modal-content">
+            <h2>游戏结束</h2>
+            <p>步数用完了！</p>
+            <p>最终得分: <span id="finalScore">0</span></p>
+            <button class="control-btn" onclick="restartLevel()">重新挑战</button>
+            <button class="control-btn btn-secondary" onclick="closeModal('gameOverModal')">返回</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态管理
+        const gameState = {
+            isRunning: false,
+            isPaused: false,
+            score: 0,
+            moves: 25,
+            coins: 100,
+            combo: 0,
+            maxCombo: 0,
+            currentLevel: 1,
+            targetScore: 1000,
+            selectedCell: null,
+            board: [],
+            fruits: ['🍓', '🍉', '🍋', '🥝', '🍇', '🍊'],
+            specialItems: {
+                shuffle: 3,
+                bomb: 2,
+                rainbow: 1,
+                extraMoves: 2,
+                timeFreeze: 1,
+                doubleScore: 1
+            },
+            usedCodes: new Set(),
+            lastCheckin: null,
+            hybridMultiplier: 1,
+            itemModeActive: false
+        };
+
+        // 关卡配置
+        const levelConfigs = {
+            1: { moves: 25, targetScore: 1000, description: "经典模式：匹配3个以上相同水果" },
+            2: { moves: 20, targetScore: 1500, description: "挑战模式：步数更少，目标更高" },
+            3: { moves: 30, targetScore: 2000, description: "时间模式：60秒内完成目标" },
+            4: { moves: 15, targetScore: 2500, description: "极限模式：极少的步数，极高的目标" },
+            5: { moves: 25, targetScore: 3000, description: "连击模式：连续消除获得额外分数" },
+            6: { moves: 30, targetScore: 2000, description: "道具赛模式：消除水果随机获得道具" },
+            7: { moves: 25, targetScore: 2500, description: "特殊合成模式：合成炸弹和杂交水果" }
+        };
+
+        // 获取默认关卡配置
+        function getLevelConfig(level) {
+            if (levelConfigs[level]) {
+                return levelConfigs[level];
+            }
+            
+            // 动态生成关卡配置
+            const baseMoves = 20 + Math.floor(level / 10);
+            const baseTarget = 1000 + (level - 1) * 500;
+            
+            let description = `第${level}关：挑战更高分数！`;
+            if (level % 3 === 0) {
+                description = `道具赛模式：消除水果随机获得道具`;
+            } else if (level % 5 === 0) {
+                description = `特殊合成模式：合成炸弹和杂交水果`;
+            }
+            
+            return {
+                moves: Math.min(baseMoves, 50),
+                targetScore: baseTarget,
+                description: description
+            };
+        }
+
+        // 获取DOM元素
+        const gameBoard = document.getElementById('gameBoard');
+        const scoreValue = document.getElementById('scoreValue');
+        const targetScoreValue = document.getElementById('targetScoreValue');
+        const movesValue = document.getElementById('movesValue');
+        const coinsValue = document.getElementById('coinsValue');
+        const comboValue = document.getElementById('comboValue');
+        const currentLevel = document.getElementById('currentLevel');
+        const levelDescription = document.getElementById('levelDescription');
+        const progressFill = document.getElementById('progressFill');
+        const nextLevelBtn = document.getElementById('nextLevelBtn');
+        const checkinBtn = document.getElementById('checkinBtn');
+        const checkinStatus = document.getElementById('checkinStatus');
+        const checkinReward = document.getElementById('checkinReward');
+        
+        // 特殊道具数量显示
+        const shuffleCount = document.getElementById('shuffleCount');
+        const bombCount = document.getElementById('bombCount');
+        const rainbowCount = document.getElementById('rainbowCount');
+        const extraMovesCount = document.getElementById('extraMovesCount');
+        const timeFreezeCount = document.getElementById('timeFreezeCount');
+        const doubleScoreCount = document.getElementById('doubleScoreCount');
+
+        // 按钮元素
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const shopBtn = document.getElementById('shopBtn');
+        const codeBtn = document.getElementById('codeBtn');
+
+        // 初始化游戏
+        function initGame() {
+            const config = getLevelConfig(gameState.currentLevel);
+            
+            gameState.isRunning = true;
+            gameState.isPaused = false;
+            gameState.score = 0;
+            gameState.moves = config.moves;
+            gameState.targetScore = config.targetScore;
+            gameState.combo = 0;
+            gameState.maxCombo = 0;
+            gameState.selectedCell = null;
+            gameState.hybridMultiplier = 1;
+            
+            // 根据模式设置道具赛状态
+            gameState.itemModeActive = (gameState.currentMode === 'item' || gameState.currentLevel % 3 === 0);
+            
+            // 更新关卡信息
+            currentLevel.textContent = gameState.currentLevel;
+            levelDescription.textContent = config.description;
+            
+            // 创建游戏棋盘
+            createBoard();
+            updateUI();
+            
+            // 隐藏通关按钮
+            nextLevelBtn.style.display = 'none';
+            
+            // 关闭所有模态框
+            closeAllModals();
+            
+            // 检查签到状态
+            checkCheckinStatus();
+        }
+
+        // 创建游戏棋盘
+        function createBoard() {
+            gameBoard.innerHTML = '';
+            gameState.board = [];
+            
+            for (let row = 0; row < 8; row++) {
+                gameState.board[row] = [];
+                for (let col = 0; col < 8; col++) {
+                    const fruitIndex = Math.floor(Math.random() * gameState.fruits.length);
+                    const fruit = gameState.fruits[fruitIndex];
+                    
+                    gameState.board[row][col] = {
+                        fruit: fruit,
+                        type: fruitIndex + 1,
+                        row: row,
+                        col: col,
+                        isBomb: false,
+                        isHybrid: false
+                    };
+                    
+                    const cell = document.createElement('div');
+                    cell.className = `fruit-cell fruit-${fruitIndex + 1}`;
+                    cell.textContent = fruit;
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    
+                    cell.addEventListener('click', () => handleCellClick(row, col, cell));
+                    
+                    gameBoard.appendChild(cell);
+                }
+            }
+            
+            // 检查初始棋盘是否有可消除的，如果有则重新生成
+            if (checkInitialMatches()) {
+                createBoard();
+            }
+        }
+
+        // 处理单元格点击
+        function handleCellClick(row, col, cell) {
+            if (!gameState.isRunning || gameState.isPaused) return;
+            
+            // 如果已经选中了一个单元格，尝试交换
+            if (gameState.selectedCell) {
+                const selectedRow = gameState.selectedCell.row;
+                const selectedCol = gameState.selectedCell.col;
+                
+                // 检查是否相邻
+                if ((Math.abs(selectedRow - row) === 1 && selectedCol === col) || 
+                    (Math.abs(selectedCol - col) === 1 && selectedRow === row)) {
+                    
+                    // 消耗步数
+                    gameState.moves--;
+                    
+                    // 交换水果
+                    swapFruits(selectedRow, selectedCol, row, col);
+                    
+                    // 取消选中状态
+                    document.querySelector('.fruit-cell.selected')?.classList.remove('selected');
+                    gameState.selectedCell = null;
+                    
+                    updateUI();
+                } else {
+                    // 选择新的单元格
+                    document.querySelector('.fruit-cell.selected')?.classList.remove('selected');
+                    cell.classList.add('selected');
+                    gameState.selectedCell = { row, col, cell };
+                }
+            } else {
+                // 选择单元格
+                cell.classList.add('selected');
+                gameState.selectedCell = { row, col, cell };
+            }
+        }
+
+        // 交换水果
+        function swapFruits(row1, col1, row2, col2) {
+            // 临时交换
+            const temp = gameState.board[row1][col1];
+            gameState.board[row1][col1] = gameState.board[row2][col2];
+            gameState.board[row2][col2] = temp;
+            
+            // 更新DOM
+            updateBoard();
+            
+            // 检查是否有匹配
+            const matches = findMatches();
+            if (matches.length > 0) {
+                // 有匹配，消除并计分
+                removeMatches(matches);
+                
+                // 增加连击
+                gameState.combo++;
+                if (gameState.combo > gameState.maxCombo) {
+                    gameState.maxCombo = gameState.combo;
+                }
+            } else {
+                // 没有匹配，交换回来
+                const temp = gameState.board[row1][col1];
+                gameState.board[row1][col1] = gameState.board[row2][col2];
+                gameState.board[row2][col2] = temp;
+                
+                updateBoard();
+                // 没有匹配时重置连击
+                gameState.combo = 0;
+            }
+            
+            updateUI();
+            
+            // 检查游戏是否结束
+            checkGameEnd();
+        }
+
+        // 查找匹配
+        function findMatches() {
+            const matches = [];
+            
+            // 检查水平匹配
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 6; col++) {
+                    const cell = gameState.board[row][col];
+                    if (!cell) continue;
+                    
+                    // 杂交水果可以匹配任何水果
+                    if (cell.isHybrid) {
+                        // 杂交水果的特殊匹配逻辑
+                        let matchLength = 1;
+                        while (col + matchLength < 8 && 
+                              (gameState.board[row][col+matchLength]?.isHybrid || 
+                               gameState.board[row][col+matchLength]?.type === cell.type)) {
+                            matchLength++;
+                        }
+                        
+                        if (matchLength >= 3) {
+                            for (let i = 0; i < matchLength; i++) {
+                                matches.push({row, col: col+i});
+                            }
+                        }
+                        col += matchLength - 1;
+                        continue;
+                    }
+                    
+                    const fruitType = cell.type;
+                    if (fruitType === gameState.board[row][col+1]?.type && 
+                        fruitType === gameState.board[row][col+2]?.type) {
+                        
+                        let matchLength = 3;
+                        while (col + matchLength < 8 && gameState.board[row][col+matchLength]?.type === fruitType) {
+                            matchLength++;
+                        }
+                        
+                        // 检查是否满足特殊水果生成条件
+                        checkSpecialFruitCreation(row, col, matchLength, 'horizontal');
+                        
+                        // 添加匹配项
+                        for (let i = 0; i < matchLength; i++) {
+                            matches.push({row, col: col+i});
+                        }
+                        
+                        col += matchLength - 1;
+                    }
+                }
+            }
+            
+            // 检查垂直匹配
+            for (let col = 0; col < 8; col++) {
+                for (let row = 0; row < 6; row++) {
+                    const cell = gameState.board[row][col];
+                    if (!cell) continue;
+                    
+                    // 杂交水果可以匹配任何水果
+                    if (cell.isHybrid) {
+                        // 杂交水果的特殊匹配逻辑
+                        let matchLength = 1;
+                        while (row + matchLength < 8 && 
+                              (gameState.board[row+matchLength][col]?.isHybrid || 
+                               gameState.board[row+matchLength][col]?.type === cell.type)) {
+                            matchLength++;
+                        }
+                        
+                        if (matchLength >= 3) {
+                            for (let i = 0; i < matchLength; i++) {
+                                matches.push({row: row+i, col});
+                            }
+                        }
+                        row += matchLength - 1;
+                        continue;
+                    }
+                    
+                    const fruitType = cell.type;
+                    if (fruitType === gameState.board[row+1][col]?.type && 
+                        fruitType === gameState.board[row+2][col]?.type) {
+                        
+                        let matchLength = 3;
+                        while (row + matchLength < 8 && gameState.board[row+matchLength][col]?.type === fruitType) {
+                            matchLength++;
+                        }
+                        
+                        // 检查是否满足特殊水果生成条件
+                        checkSpecialFruitCreation(row, col, matchLength, 'vertical');
+                        
+                        // 添加匹配项
+                        for (let i = 0; i < matchLength; i++) {
+                            matches.push({row: row+i, col});
+                        }
+                        
+                        row += matchLength - 1;
+                    }
+                }
+            }
+            
+            // 去重
+            const uniqueMatches = [];
+            const seen = new Set();
+            
+            for (const match of matches) {
+                const key = `${match.row},${match.col}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    uniqueMatches.push(match);
+                }
+            }
+            
+            return uniqueMatches;
+        }
+
+        // 检查特殊水果生成条件
+        function checkSpecialFruitCreation(row, col, matchLength, direction) {
+            if (matchLength === 4) {
+                // 4个相同水果生成杂交水果
+                createHybridFruit(row, col, direction);
+            } else if (matchLength >= 5) {
+                // 5个或以上相同水果生成炸弹
+                createBombFruit(row, col, direction);
+            }
+        }
+
+        // 创建杂交水果
+        function createHybridFruit(row, col, direction) {
+            // 在匹配的中心位置创建杂交水果
+            let targetRow = row;
+            let targetCol = col;
+            
+            if (direction === 'horizontal') {
+                targetCol = col + 1; // 水平匹配的中间位置
+            } else {
+                targetRow = row + 1; // 垂直匹配的中间位置
+            }
+            
+            // 标记为杂交水果
+            gameState.board[targetRow][targetCol].isHybrid = true;
+            gameState.board[targetRow][targetCol].isBomb = false;
+            
+            // 更新显示
+            const cell = document.querySelector(`.fruit-cell[data-row="${targetRow}"][data-col="${targetCol}"]`);
+            if (cell) {
+                cell.classList.add('hybrid', 'special');
+                cell.textContent = '🌟'; // 杂交水果特殊标识
+            }
+        }
+
+        // 创建炸弹水果
+        function createBombFruit(row, col, direction) {
+            // 在匹配的中心位置创建炸弹水果
+            let targetRow = row;
+            let targetCol = col;
+            
+            if (direction === 'horizontal') {
+                targetCol = col + 2; // 水平匹配的中间位置
+            } else {
+                targetRow = row + 2; // 垂直匹配的中间位置
+            }
+            
+            // 标记为炸弹水果
+            gameState.board[targetRow][targetCol].isBomb = true;
+            gameState.board[targetRow][targetCol].isHybrid = false;
+            
+            // 更新显示
+            const cell = document.querySelector(`.fruit-cell[data-row="${targetRow}"][data-col="${targetCol}"]`);
+            if (cell) {
+                cell.classList.add('bomb', 'special');
+                cell.textContent = '💣'; // 炸弹水果特殊标识
+            }
+        }
+
+        // 移除匹配并计分
+        function removeMatches(matches) {
+            // 检查是否有杂交水果
+            let hybridCount = 0;
+            for (const match of matches) {
+                if (gameState.board[match.row]?.[match.col]?.isHybrid) {
+                    hybridCount++;
+                }
+            }
+            
+            // 如果有3个杂交水果，激活10倍分数
+            if (hybridCount >= 3) {
+                gameState.hybridMultiplier = 10;
+                alert('🎉 激活杂交水果连锁反应！获得10倍分数加成！');
+            }
+            
+            // 添加消除动画
+            matches.forEach(match => {
+                const cell = document.querySelector(`.fruit-cell[data-row="${match.row}"][data-col="${match.col}"]`);
+                cell.classList.add('matched');
+            });
+            
+            // 计算分数（考虑连击和杂交加成）
+            const baseScore = 10;
+            const comboMultiplier = 1 + (gameState.combo * 0.2);
+            const hybridMultiplier = gameState.hybridMultiplier;
+            const matchScore = Math.round(baseScore * matches.length * comboMultiplier * hybridMultiplier);
+            gameState.score += matchScore;
+            
+            // 道具赛模式：随机获得道具
+            if (gameState.itemModeActive && Math.random() < 0.3) {
+                awardRandomItem();
+            }
+            
+            // 延迟执行消除和填充
+            setTimeout(() => {
+                // 移除匹配的水果
+                matches.forEach(match => {
+                    gameState.board[match.row][match.col] = null;
+                });
+                
+                // 水果下落
+                dropFruits();
+                
+                // 填充新水果
+                fillEmptyCells();
+                
+                // 更新棋盘
+                updateBoard();
+                
+                // 检查是否有新的匹配（连击）
+                const newMatches = findMatches();
+                if (newMatches.length > 0) {
+                    removeMatches(newMatches);
+                } else {
+                    // 没有新的匹配，重置连击和杂交加成
+                    gameState.combo = 0;
+                    gameState.hybridMultiplier = 1;
+                }
+                
+                updateUI();
+            }, 500);
+        }
+
+        // 道具赛模式：随机奖励道具
+        function awardRandomItem() {
+            const items = ['shuffle', 'bomb', 'rainbow', 'extraMoves', 'timeFreeze', 'doubleScore'];
+            const randomItem = items[Math.floor(Math.random() * items.length)];
+            
+            gameState.specialItems[randomItem]++;
+            
+            // 显示获得道具提示
+            const itemNames = {
+                shuffle: '洗牌道具',
+                bomb: '炸弹道具',
+                rainbow: '彩虹道具',
+                extraMoves: '额外步数',
+                timeFreeze: '时间冻结',
+                doubleScore: '双倍分数'
+            };
+            
+            showFloatingMessage(`获得 ${itemNames[randomItem]}！`, '#00ff88');
+            updateUI();
+        }
+
+        // 显示浮动消息
+        function showFloatingMessage(text, color) {
+            const message = document.createElement('div');
+            message.textContent = text;
+            message.style.position = 'fixed';
+            message.style.top = '50%';
+            message.style.left = '50%';
+            message.style.transform = 'translate(-50%, -50%)';
+            message.style.background = 'rgba(0,0,0,0.7)';
+            message.style.color = color;
+            message.style.padding = '10px 20px';
+            message.style.borderRadius = '10px';
+            message.style.zIndex = '1000';
+            message.style.fontSize = '1.5rem';
+            message.style.fontWeight = 'bold';
+            
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                document.body.removeChild(message);
+            }, 1500);
+        }
+
+        // 水果下落和填充
+        function dropFruits() {
+            for (let col = 0; col < 8; col++) {
+                let emptySpaces = 0;
+                
+                for (let row = 7; row >= 0; row--) {
+                    if (gameState.board[row][col] === null) {
+                        emptySpaces++;
+                    } else if (emptySpaces > 0) {
+                        gameState.board[row + emptySpaces][col] = gameState.board[row][col];
+                        gameState.board[row][col] = null;
+                    }
+                }
+            }
+        }
+
+        function fillEmptyCells() {
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    if (gameState.board[row][col] === null) {
+                        const fruitIndex = Math.floor(Math.random() * gameState.fruits.length);
+                        const fruit = gameState.fruits[fruitIndex];
+                        
+                        gameState.board[row][col] = {
+                            fruit: fruit,
+                            type: fruitIndex + 1,
+                            row: row,
+                            col: col,
+                            isBomb: false,
+                            isHybrid: false
+                        };
+                    }
+                }
+            }
+        }
+
+        // 更新棋盘显示
+        function updateBoard() {
+            const cells = document.querySelectorAll('.fruit-cell');
+            cells.forEach(cell => {
+                const row = parseInt(cell.dataset.row);
+                const col = parseInt(cell.dataset.col);
+                
+                if (gameState.board[row][col]) {
+                    const fruit = gameState.board[row][col];
+                    
+                    // 重置样式
+                    cell.className = `fruit-cell`;
+                    
+                    if (fruit.isBomb) {
+                        cell.classList.add('bomb', 'special');
+                        cell.textContent = '💣';
+                    } else if (fruit.isHybrid) {
+                        cell.classList.add('hybrid', 'special');
+                        cell.textContent = '🌟';
+                    } else {
+                        cell.classList.add(`fruit-${fruit.type}`);
+                        cell.textContent = fruit.fruit;
+                    }
+                    
+                    cell.classList.remove('matched');
+                }
+            });
+        }
+
+        // 检查初始棋盘是否有匹配
+        function checkInitialMatches() {
+            return findMatches().length > 0;
+        }
+
+        // 更新UI
+        function updateUI() {
+            scoreValue.textContent = gameState.score;
+            targetScoreValue.textContent = gameState.targetScore;
+            movesValue.textContent = gameState.moves;
+            coinsValue.textContent = gameState.coins;
+            comboValue.textContent = gameState.combo;
+            
+            // 更新进度条
+            const progress = Math.min((gameState.score / gameState.targetScore) * 100, 100);
+            progressFill.style.width = `${progress}%`;
+            
+            // 更新特殊道具数量
+            shuffleCount.textContent = gameState.specialItems.shuffle;
+            bombCount.textContent = gameState.specialItems.bomb;
+            rainbowCount.textContent = gameState.specialItems.rainbow;
+            extraMovesCount.textContent = gameState.specialItems.extraMoves;
+            timeFreezeCount.textContent = gameState.specialItems.timeFreeze;
+            doubleScoreCount.textContent = gameState.specialItems.doubleScore;
+            
+            // 检查是否通关
+            if (gameState.score >= gameState.targetScore) {
+                levelComplete();
+            }
+        }
+
+        // 检查游戏结束条件
+        function checkGameEnd() {
+            if (gameState.moves <= 0 && gameState.score < gameState.targetScore) {
+                gameOver();
+            }
+        }
+
+        // 关卡完成
+        function levelComplete() {
+            gameState.isRunning = false;
+            
+            // 计算关卡奖励
+            const reward = 100 + (gameState.currentLevel * 10);
+            gameState.coins += reward;
+            
+            // 更新通关提示框
+            document.getElementById('completeLevel').textContent = gameState.currentLevel;
+            document.getElementById('levelReward').textContent = reward;
+            document.getElementById('completeScore').textContent = gameState.score;
+            
+            // 显示通关提示
+            document.getElementById('levelCompleteModal').classList.remove('hidden');
+        }
+
+        // 进入下一关
+        function nextLevel() {
+            if (gameState.currentLevel < 9999) {
+                gameState.currentLevel++;
+                initGame();
+            } else {
+                alert('恭喜！你已经通关所有9999关！');
+            }
+        }
+
+        // 游戏结束
+        function gameOver() {
+            gameState.isRunning = false;
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('gameOverModal').classList.remove('hidden');
+        }
+
+        // 重新开始当前关卡
+        function restartLevel() {
+            initGame();
+        }
+
+        // 签到功能
+        function checkCheckinStatus() {
+            const today = new Date().toDateString();
+            const lastCheckin = localStorage.getItem('lastCheckin');
+            
+            if (lastCheckin === today) {
+                checkinStatus.textContent = '今天已签到';
+                checkinBtn.disabled = true;
+                checkinReward.innerHTML = '';
+            } else {
+                checkinStatus.textContent = '今天尚未签到';
+                checkinBtn.disabled = false;
+            }
+        }
+
+        function dailyCheckin() {
+            const today = new Date().toDateString();
+            const lastCheckin = localStorage.getItem('lastCheckin');
+            
+            if (lastCheckin === today) {
+                alert('今天已经签到过了！');
+                return;
+            }
+            
+            // 计算连续签到天数
+            const lastCheckinDate = lastCheckin ? new Date(lastCheckin) : null;
+            const todayDate = new Date();
+            let consecutiveDays = 1;
+            
+            if (lastCheckinDate) {
+                const diffTime = todayDate - lastCheckinDate;
+                const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                
+                if (diffDays === 1) {
+                    consecutiveDays = parseInt(localStorage.getItem('consecutiveDays') || '0') + 1;
+                }
+            }
+            
+            // 计算奖励（基础奖励 + 连续签到加成）
+            const baseReward = 100;
+            const consecutiveBonus = Math.min(consecutiveDays * 20, 200); // 最大加成200金币
+            const totalReward = baseReward + consecutiveBonus;
+            
+            // 发放奖励
+            gameState.coins += totalReward;
+            
+            // 保存签到状态
+            localStorage.setItem('lastCheckin', today);
+            localStorage.setItem('consecutiveDays', consecutiveDays.toString());
+            
+            // 更新UI
+            checkinStatus.textContent = '今天已签到';
+            checkinBtn.disabled = true;
+            checkinReward.innerHTML = `
+                <div>获得 ${totalReward} 金币！</div>
+                <div>连续签到 ${consecutiveDays} 天</div>
+            `;
+            
+            updateUI();
+            showFloatingMessage(`签到成功！获得${totalReward}金币`, '#00ff88');
+        }
+
+        // 商店功能
+        function buyItem(itemType) {
+            const prices = {
+                shuffle: 50,
+                bomb: 80,
+                rainbow: 100,
+                extraMoves: 60,
+                timeFreeze: 120,
+                doubleScore: 150
+            };
+            
+            if (gameState.coins >= prices[itemType]) {
+                gameState.coins -= prices[itemType];
+                gameState.specialItems[itemType]++;
+                updateUI();
+                alert(`购买成功！获得1个${getItemName(itemType)}`);
+            } else {
+                alert('金币不足！');
+            }
+        }
+
+        function getItemName(itemType) {
+            const names = {
+                shuffle: '洗牌道具',
+                bomb: '炸弹道具',
+                rainbow: '彩虹道具',
+                extraMoves: '额外步数',
+                timeFreeze: '时间冻结',
+                doubleScore: '双倍分数'
+            };
+            return names[itemType];
+        }
+
+        // 兑换码功能
+        function redeemCode() {
+            const codeInput = document.getElementById('codeInput');
+            const codeMessage = document.getElementById('codeMessage');
+            const code = codeInput.value.trim();
+            
+            const codeValues = {
+                '888': 888,
+                '999': 999,
+                '666': 666,
+                '1314': 1314,
+                '520': 520,
+                '1000': 1000
+            };
+            
+            if (gameState.usedCodes.has(code)) {
+                codeMessage.textContent = '该兑换码已使用过！';
+                codeMessage.style.color = '#ff6b6b';
+                return;
+            }
+            
+            if (codeValues[code]) {
+                gameState.coins += codeValues[code];
+                gameState.usedCodes.add(code);
+                codeMessage.textContent = `兑换成功！获得${codeValues[code]}金币！`;
+                codeMessage.style.color = '#00ff88';
+                codeInput.value = '';
+                updateUI();
+            } else {
+                codeMessage.textContent = '无效的兑换码！';
+                codeMessage.style.color = '#ff6b6b';
+            }
+        }
+
+        // 模态框控制
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function closeAllModals() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.classList.add('hidden');
+            });
+        }
+
+        // 特殊道具使用功能
+        document.getElementById('shuffleBtn').addEventListener('click', () => {
+            if (!gameState.isRunning || gameState.isPaused || gameState.specialItems.shuffle <= 0) return;
+            
+            gameState.specialItems.shuffle--;
+            
+            // 洗牌逻辑
+            const fruits = [];
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    if (gameState.board[row][col]) {
+                        fruits.push({
+                            fruit: gameState.board[row][col].fruit,
+                            type: gameState.board[row][col].type,
+                            isBomb: gameState.board[row][col].isBomb,
+                            isHybrid: gameState.board[row][col].isHybrid
+                        });
+                    }
+                }
+            }
+            
+            // 随机打乱顺序
+            for (let i = fruits.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [fruits[i], fruits[j]] = [fruits[j], fruits[i]];
+            }
+            
+            // 重新分配水果
+            let index = 0;
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    if (gameState.board[row][col]) {
+                        const fruitData = fruits[index++];
+                        gameState.board[row][col].fruit = fruitData.fruit;
+                        gameState.board[row][col].type = fruitData.type;
+                        gameState.board[row][col].isBomb = fruitData.isBomb;
+                        gameState.board[row][col].isHybrid = fruitData.isHybrid;
+                    }
+                }
+            }
+            
+            updateBoard();
+            updateUI();
+        });
+
+        document.getElementById('bombBtn').addEventListener('click', () => {
+            if (!gameState.isRunning || gameState.isPaused || gameState.specialItems.bomb <= 0) return;
+            
+            gameState.specialItems.bomb--;
+            
+            // 炸弹逻辑 - 随机消除3x3区域
+            const centerRow = Math.floor(Math.random() * 6) + 1;
+            const centerCol = Math.floor(Math.random() * 6) + 1;
+            
+            const matches = [];
+            for (let r = centerRow - 1; r <= centerRow + 1; r++) {
+                for (let c = centerCol - 1; c <= centerCol + 1; c++) {
+                    if (r >= 0 && r < 8 && c >= 0 && c < 8) {
+                        matches.push({row: r, col: c});
+                    }
+                }
+            }
+            
+            removeMatches(matches);
+            updateUI();
+        });
+
+        document.getElementById('rainbowBtn').addEventListener('click', () => {
+            if (!gameState.isRunning || gameState.isPaused || gameState.specialItems.rainbow <= 0) return;
+            
+            gameState.specialItems.rainbow--;
+            
+            // 彩虹逻辑 - 消除一种类型的所有水果
+            const targetType = Math.floor(Math.random() * 6) + 1;
+            const matches = [];
+            
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    if (gameState.board[row][col] && gameState.board[row][col].type === targetType) {
+                        matches.push({row, col});
+                    }
+                }
+            }
+            
+            removeMatches(matches);
+            updateUI();
+        });
+
+        document.getElementById('extraMovesBtn').addEventListener('click', () => {
+            if (!gameState.isRunning || gameState.isPaused || gameState.specialItems.extraMoves <= 0) return;
+            
+            gameState.specialItems.extraMoves--;
+            gameState.moves += 5;
+            updateUI();
+            showFloatingMessage('获得5点额外步数！', '#00ff88');
+        });
+
+        // 事件监听器
+        startBtn.addEventListener('click', () => {
+            if (!gameState.isRunning) {
+                initGame();
+                startBtn.textContent = '重新开始';
+            }
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            if (gameState.isRunning) {
+                gameState.isPaused = !gameState.isPaused;
+                pauseBtn.textContent = gameState.isPaused ? '继续' : '暂停';
+            }
+        });
+
+        hintBtn.addEventListener('click', () => {
+            if (!gameState.isRunning || gameState.isPaused) return;
+            
+            // 提示逻辑 - 高亮显示一个可能的匹配
+            const hint = findHint();
+            if (hint) {
+                const cell = document.querySelector(`.fruit-cell[data-row="${hint.row}"][data-col="${hint.col}"]`);
+                cell.style.boxShadow = '0 0 20px #00ff88';
+                setTimeout(() => {
+                    cell.style.boxShadow = '';
+                }, 1000);
+            }
+        });
+
+        shopBtn.addEventListener('click', () => {
+            document.getElementById('shopModal').classList.remove('hidden');
+        });
+
+        codeBtn.addEventListener('click', () => {
+            document.getElementById('codeModal').classList.remove('hidden');
+        });
+
+        checkinBtn.addEventListener('click', dailyCheckin);
+
+        // 模式选择
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                gameState.currentMode = btn.dataset.mode;
+                
+                // 如果游戏正在运行，重新开始以应用新模式
+                if (gameState.isRunning) {
+                    initGame();
+                }
+            });
+        });
+
+        // 查找提示
+        function findHint() {
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    // 检查右侧交换
+                    if (col < 7) {
+                        const temp = gameState.board[row][col];
+                        gameState.board[row][col] = gameState.board[row][col+1];
+                        gameState.board[row][col+1] = temp;
+                        
+                        const matches = findMatches();
+                        
+                        gameState.board[row][col+1] = gameState.board[row][col];
+                        gameState.board[row][col] = temp;
+                        
+                        if (matches.length > 0) {
+                            return {row, col};
+                        }
+                    }
+                    
+                    // 检查下方交换
+                    if (row < 7) {
+                        const temp = gameState.board[row][col];
+                        gameState.board[row][col] = gameState.board[row+1][col];
+                        gameState.board[row+1][col] = temp;
+                        
+                        const matches = findMatches();
+                        
+                        gameState.board[row+1][col] = gameState.board[row][col];
+                        gameState.board[row][col] = temp;
+                        
+                        if (matches.length > 0) {
+                            return {row, col};
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        // 初始化UI和签到状态
+        updateUI();
+        checkCheckinStatus();
+    </script>
+</body>
+</html>
